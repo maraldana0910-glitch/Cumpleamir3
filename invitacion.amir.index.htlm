@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonic Saga - Amir Nivel 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sonic-blue: #0054FF;
+            --sonic-dark: #002b80;
+            --ring-gold: #FFD700;
+        }
+
+        body {
+            margin: 0;
+            background-color: #000;
+            font-family: 'Bungee', cursive;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* FONDO ANIMADO ESTILO GREEN HILL */
+        .game-background {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(180deg, #0080ff 0%, #00d4ff 40%, #5c940d 40%, #8b4513 100%);
+            z-index: -1;
+        }
+
+        .moving-clouds {
+            position: absolute;
+            top: 5%;
+            width: 200%;
+            height: 80px;
+            background: radial-gradient(circle, white 20%, transparent 21%);
+            background-size: 150px 80px;
+            opacity: 0.4;
+            animation: moveClouds 15s linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* CONTENEDOR TIPO CONSOLA */
+        .console-container {
+            width: 92%;
+            max-width: 420px;
+            background: #1a1a1a;
+            padding: 8px;
+            border-radius: 40px;
+            border: 5px solid #333;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            position: relative;
+        }
+
+        .game-screen {
+            background: linear-gradient(180deg, var(--sonic-dark) 0%, var(--sonic-blue) 100%);
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid #000;
+            height: 620px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .name-banner {
+            font-size: 4rem;
+            color: white;
+            text-shadow: 0 4px 0 var(--sonic-blue), 0 6px 0 #000;
+            animation: titlePulse 1.5s infinite alternate;
+            line-height: 1;
+            margin-top: 5px;
+        }
+
+        @keyframes titlePulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .level-number {
+            font-size: 8rem;
+            background: linear-gradient(to bottom, #fff 45%, var(--sonic-blue) 46%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 8px 0px #000);
+            line-height: 0.9;
+        }
+
+        /* SONIC ANIMADO */
+        .sonic-sticker {
+            width: 140px;
+            height: 140px;
+            position: relative;
+            z-index: 50;
+            animation: jumpSonic 1.8s infinite ease-in-out;
+            filter: drop-shadow(0 10px 8px rgba(0,0,0,0.4));
+        }
+
+        @keyframes jumpSonic {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .gold-ring {
+            width: 30px;
+            height: 30px;
+            border: 4px solid var(--ring-gold);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--ring-gold);
+            animation: ringSpin 0.7s infinite linear;
+            position: absolute;
+        }
+
+        @keyframes ringSpin {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .btn-action {
+            background: white;
+            color: var(--sonic-dark);
+            width: 100%;
+            padding: 12px;
+            border-radius: 18px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            border-bottom: 5px solid #ccc;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-action:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        .info-panel {
+            background: rgba(0,0,0,0.5);
+            width: 100%;
+            padding: 12px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .pixel-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 7px;
+            color: var(--ring-gold);
+            margin-bottom: 5px;
+        }
+
+        /* OVERLAY DE CARGA */
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--sonic-dark);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-radius: 25px;
+        }
+
+        .progress-box {
+            width: 70%;
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--ring-gold);
+            transition: width 1.2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-background">
+        <div class="moving-clouds"></div>
+    </div>
+
+    <div class="console-container">
+        <div class="game-screen">
+            
+            <div class="gold-ring" style="top: 8%; left: 8%;"></div>
+            <div class="gold-ring" style="top: 12%; right: 8%; animation-delay: 0.3s;"></div>
+
+            <p class="pixel-text" style="font-size: 6px; color: #fff; opacity: 0.7;">SAGA NINTENDO • AMIR EDITION</p>
+            
+            <h2 class="name-banner">AMIR</h2>
+            
+            <div class="flex items-center justify-center gap-2">
+                <span class="text-xl text-yellow-400 italic">LEVEL</span>
+                <span class="level-number">3</span>
+            </div>
+
+            <div class="sonic-sticker my-2">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="50" r="45" fill="var(--sonic-blue)" stroke="white" stroke-width="2"/>
+                    <path d="M15 30 L5 5 L35 20" fill="var(--sonic-blue)" stroke="white" stroke-width="2"/>
+                    <path d="M85 30 L95 5 L65 20" fill="var(--sonic-blue)" stroke="white" stroke-width="2"/>
+                    <ellipse cx="40" cy="40" rx="10" ry="18" fill="white" />
+                    <ellipse cx="60" cy="40" rx="10" ry="18" fill="white" />
+                    <circle cx="43" cy="45" r="4" fill="black" />
+                    <circle cx="57" cy="45" r="4" fill="black" />
+                    <path d="M35 65 Q50 85 65 65" fill="#FFDBAC" stroke="#000" stroke-width="1"/>
+                    <circle cx="50" cy="62" r="3" fill="black" />
+                </svg>
+            </div>
+
+            <div class="w-full mt-auto mb-4 space-y-3">
+                <a href="https://maps.app.goo.gl/qyx7TryYF1xoyEjd7" target="_blank" class="btn-action bg-blue-600 !text-white !border-blue-900">
+                    <span>📍</span> UBICACIÓN
+                </a>
+
+                <div class="info-panel">
+                    <div class="text-center">
+                        <p class="pixel-text">FECHA</p>
+                        <p class="text-lg font-bold">18 de Enero</p>
+                    </div>
+                    <div class="w-px h-8 bg-white/20"></div>
+                    <div class="text-center">
+                        <p class="pixel-text">HORA</p>
+                        <p class="text-lg font-bold">13:00 PM</p>
+                    </div>
+                </div>
+
+                <button onclick="confirmar()" class="btn-action !bg-yellow-400 !text-blue-900 !border-yellow-700 text-xl">
+                    ¡CONFIRMAR ASISTENCIA!
+                </button>
+            </div>
+
+            <div id="loading-overlay">
+                <div class="text-7xl mb-4 animate-bounce">⭐</div>
+                <h3 class="text-3xl italic font-black">¡LEVEL CLEAR!</h3>
+                <p class="pixel-text" style="font-size: 8px;">GUARDANDO PARTIDA EN WHATSAPP...</p>
+                
+                <div class="progress-box">
+                    <div id="bar" class="progress-bar"></div>
+                </div>
+
+                <div class="flex gap-4 mt-10">
+                    <span class="text-3xl animate-pulse">🦔</span>
+                    <span class="text-3xl animate-pulse" style="animation-delay: 0.2s">🦊</span>
+                    <span class="text-3xl animate-pulse" style="animation-delay: 0.4s">🥊</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            whatsapp: "5493884795130", 
+            googleMaps: "https://maps.app.goo.gl/qyx7TryYF1xoyEjd7", 
+            mensaje: "¡Hola! 🦔 Confirmo mi asistencia al LEVEL 3 de AMIR. ¡Gotta go fast! 💨"
+        };
+
+        function confirmar() {
+            const overlay = document.getElementById('loading-overlay');
+            const bar = document.getElementById('bar');
+            
+            overlay.style.display = 'flex';
+            setTimeout(() => { bar.style.width = '100%'; }, 100);
+
+            setTimeout(() => {
+                const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(CONFIG.mensaje)}`;
+                window.open(url, '_blank');
+                
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    bar.style.width = '0%';
+                }, 1000);
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
+
